@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEKA-TEKI MISTU V5</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0e0a1a">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:sans-serif;background:#0e0a1a;color:white;min-height:100vh;display:flex;justify-content:center}
+body.skin-pink{background:#2a0a1a} body.skin-biru{background:#0a1a2a} body.skin-hijau{background:#0a2a1a} body.skin-emas{background:#2a2105} body.skin-galaxy{background:#1a0a2a} body.skin-hantu{background:#1a1a1a} body.skin-api{background:#2a0a00} body.skin-pelangi{background:linear-gradient(180deg,#2a0a2a,#0a1a2a,#0a2a1a)}
+.wrap{width:100%;max-width:400px;padding:18px 16px;padding-bottom:90px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.icon-btn{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:white;padding:9px 12px;border-radius:20px;cursor:pointer;font-size:18px}
+.stats{display:flex;gap:8px;margin:14px 0}
+.stat{flex:1;background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.15);padding:12px 6px;border-radius:16px;text-align:center}
+.stat b{font-size:18px;display:block} .stat span{font-size:10px;color:#bbb}
+.fire{text-align:center;background:rgba(255,100,0,0.14);border:1px solid #ff6b00;padding:14px;border-radius:18px}
+.fire b{font-size:26px}
+.card{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:24px;padding:20px;text-align:center;margin-top:12px}
+button{width:100%;padding:14px;border:none;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;margin-top:10px}
+button:active{transform:scale(0.98)}
+.btn-ungu{background:#8b5cf6;color:white} .btn-hijau{background:#22c55e;color:white} .btn-abu{background:rgba(255,255,255,0.13);color:white} .btn-kuning{background:#facc15;color:#000}
+input,select{width:100%;padding:13px;border-radius:14px;border:1px solid rgba(255,255,255,0.25);background:rgba(0,0,0,0.35);color:white;font-size:15px;text-align:center;outline:none;margin-top:10px}
+select option{color:black}
+.opt{background:rgba(255,255,255,0.09);padding:14px;border-radius:14px;margin-top:9px;cursor:pointer;font-weight:700}
+.hidden{display:none!important}
+.small{font-size:12px;color:#aaa;line-height:1.6}
+.notif{background:#ff3b30;padding:10px;border-radius:12px;font-size:13px;margin-top:10px}
+.wheel{font-size:80px;transition:transform 1.5s}
+.logo{font-size:70px;margin:10px 0}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:400px;background:#17102e;border-top:1px solid rgba(255,255,255,0.15);display:flex;padding:8px}
+.nav button{background:transparent;color:#bbb;font-size:12px;padding:8px 4px;margin:0}
+.nav button.aktif{color:white;background:rgba(139,92,246,0.25);border-radius:12px}
+</style>
+</head>
+<body id="body">
+<div class="wrap">
+
+<!-- ========== SLIDE 1 : LOGIN ========== -->
+<div id="slideLogin">
+<div style="text-align:center;padding-top:50px">
+<div class="logo">🧩</div>
+<h1 style="margin:0">TEKA-TEKI<br>MISTU</h1>
+<p class="small">Game Teka-Teki Hewan, Buah & Barang<br>Jawab soal, kumpulin Koin, beli Skin Sultan!</p>
+<div class="card">
+<h2>Selamat Datang!</h2>
+<p class="small">Login dulu biar progres kamu kesimpen!</p>
+<button class="btn-abu" onclick="loginGoogle()">🔵 Login dengan Google</button>
+<div id="namaForm" class="hidden">
+<input id="inputNama" placeholder="Masukkan Nama Kamu...">
+<button class="btn-ungu" onclick="simpanNama()">MASUK GAME 🚀</button>
+</div>
+<p class="small">*Login Google simulasi offline</p>
+</div>
+</div>
+</div>
+
+<!-- ========== SLIDE 2 : ISI GAME ========== -->
+<div id="slideGame" class="hidden">
+<div class="top"><b>🧩 TEKA-TEKI MISTU</b><div><span class="icon-btn" onclick="showScreen('profil')">👤</span> <span class="icon-btn" onclick="showScreen('setting')">⚙️</span></div></div>
+
+<div class="stats">
+<div class="stat"><b id="koin">0</b><span>🪙 KOIN</span></div>
+<div class="stat"><b id="kertas">0</b><span>💵 KERTAS</span></div>
+<div class="stat"><b id="avatarShow">🐀</b><span id="namaShow">-</span></div>
+</div>
+
+<!-- HOME -->
+<div id="screen-home">
+<div class="fire"><div>🔥 STREAK API 🔥</div><b id="streakApi">🔥 0</b><div class="small" id="streakInfo">Check-in tiap hari! 1 hari lupa = api mati!</div><div id="notifApi"></div><button class="btn-abu" onclick="mintaNotif()">🔔 IZINKAN NOTIFIKASI API</button></div>
+<div class="card"><div>🎁 CHECK-IN HARIAN</div><p class="small" id="checkinInfo">Belum check-in!</p><button class="btn-hijau" onclick="checkin()">🎁 CHECK-IN +1 KOIN</button><p class="small">Tiap 7 hari berturut-turut +50 KOIN!</p></div>
+<div class="card"><h3>💱 BANK</h3><p class="small">100 Koin = 1 Uang Kertas<br>Kertas nggak bisa balik jadi Koin!</p><button class="btn-abu" onclick="tukarKoinKeKertas()">💱 TUKAR 100 KOIN = 1 KERTAS</button></div>
+<div class="card"><h3>🔒 PINTU MTK</h3><h2 id="soalMTK">7 + 8 = ?</h2><input id="jawabanMTK" type="number" placeholder="Jawaban..."><button class="btn-ungu" onclick="cekMTK()">BUKA GAME 🚪</button><p id="pesanMTK" class="small"></p></div>
+</div>
+
+<!-- MENU -->
+<div id="screen-menu" class="hidden">
+<div class="card"><h3>🎮 Pilih Game</h3>
+<button class="btn-ungu" onclick="mulaiGame('hewan')">🐘 HEWAN DUNIA</button>
+<button class="btn-ungu" onclick="mulaiGame('buah')">🍎 BUAH</button>
+<button class="btn-ungu" onclick="mulaiGame('barang')">🪥 BARANG SEHARI-HARI</button>
+<button class="btn-ungu" onclick="mulaiSusun()">🔤 SUSUN KATA</button>
+<button class="btn-kuning" onclick="showScreen('spin')">🎡 SPIN BERUNTUNG</button>
+<button class="btn-abu" onclick="showScreen('toko')">🛍️ TOKO SKIN & AVATAR</button>
+</div>
+</div>
+
+<!-- GAME -->
+<div id="screen-game" class="hidden">
+<div class="card"><p class="small" id="kategoriLabel"></p><h3 id="soalTeka"></h3><div id="pilihan"></div><p id="pesanGame" class="small"></p><button class="btn-abu" onclick="showScreen('menu')">⬅ Menu</button></div>
+</div>
+
+<!-- SUSUN -->
+<div id="screen-susun" class="hidden">
+<div class="card"><h3>🔤 SUSUN KATA</h3><p class="small" id="clueSusun"></p><h2 id="kataAcak"></h2><input id="jawabSusun" placeholder="Ketik kata benar..."><button class="btn-ungu" onclick="cekSusun()">CEK JAWABAN</button><p id="pesanSusun" class="small"></p><button class="btn-abu" onclick="showScreen('menu')">⬅ Menu</button></div>
+</div>
+
+<!-- SPIN -->
+<div id="screen-spin" class="hidden">
+<div class="card"><h3>🎡 SPIN BERUNTUNG</h3><div class="wheel" id="wheel">🎡</div><p class="small">Bayar 10 Koin! Hadiah: 10 Koin | 5 Kertas | Skin Langka | 💣 BOM!</p><button class="btn-kuning" onclick="spin()">SPIN -10 KOIN 🎡</button><p id="hasilSpin"></p><button class="btn-abu" onclick="showScreen('menu')">⬅ Menu</button></div>
+</div>
+
+<!-- TOKO -->
+<div id="screen-toko" class="hidden">
+<div class="card"><h3>🛍️ TOKO - PAKE UANG KERTAS!</h3><div id="tokoSkin"></div><h4>🐾 Avatar</h4><div id="tokoAvatar"></div><button class="btn-abu" onclick="showScreen('menu')">⬅ Menu</button></div>
+</div>
+
+<!-- PROFIL -->
+<div id="screen-profil" class="hidden">
+<div class="card"><h3>👤 PROFIL</h3><p style="font-size:55px;margin:5px" id="profilAvatar">🐀</p><b id="profilNama">-</b><p class="small" id="profilInfo"></p><input id="namaBaru" placeholder="Nama baru..."><button class="btn-ungu" onclick="gantiNama()">GANTI NAMA - 10 KOIN ✏️</button><button class="btn-abu" onclick="showScreen('toko')">🎨 GANTI SKIN / AVATAR</button><button class="btn-abu" onclick="showScreen('home')">⬅ Home</button></div>
+</div>
+
+<!-- SETTING -->
+<div id="screen-setting" class="hidden">
+<div class="card"><h3>⚙️ SETTING</h3><p class="small">Bahasa / Language</p><select id="pilihBahasa" onchange="gantiBahasa(this.value)"><option value="id">🇮🇩 Indonesia</option><option value="en">🇬🇧 English</option><option value="my">🇲🇾 Melayu</option></select><button class="btn-abu" onclick="showScreen('home')">⬅ Home</button></div>
+</div>
+
+</div>
+
+<!-- NAV BAWAH KAYAK APK -->
+<div class="nav hidden" id="bottomNav">
+<button id="nav-home" class="aktif" onclick="showScreen('home')">🏠<br>Home</button>
+<button id="nav-menu" onclick="showScreen('menu')">🎮<br>Game</button>
+<button id="nav-spin" onclick="showScreen('spin')">🎡<br>Spin</button>
+<button id="nav-toko" onclick="showScreen('toko')">🛍️<br>Toko</button>
+<button id="nav-profil" onclick="showScreen('profil')">👤<br>Profil</button>
+</div>
+
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem('mistu_v5') || '{"koin":0,"kertas":0,"nama":"","avatar":"🐀","skinAktif":"ungu","skins":["ungu"],"avatars":["🐀"],"streak":0,"lastCheckin":"","sudahSoal":[],"bahasa":"id"}');
+let soalMTK={a:7,b:8}, soalSekarang=null, katAktif='hewan', susunSekarang=null;
+const bank={
+hewan:[{q:"Hewan belalai panjang dari Afrika?",opts:["Gajah","Kucing","Ayam"],j:0},{q:"Hewan belang hitam putih?",opts:["Zebra","Sapi","Kuda"],j:0},{q:"Hewan bisa terbang bukan burung?",opts:["Kelelawar","Ikan","Ular"],j:0},{q:"Hewan leher paling panjang?",opts:["Jerapah","Unta","Kuda"],j:0},{q:"Hewan Australia lompat jauh?",opts:["Kanguru","Panda","Harimau"],j:0},{q:"Raja hutan?",opts:["Singa","Kelinci","Tikus"],j:0},{q:"Hewan paling besar di laut?",opts:["Paus Biru","Hiu","Lumba"],j:0},{q:"Hewan suka makan bambu?",opts:["Panda","Kucing","Anjing"],j:0}],
+buah:[{q:"Buah kuning, monyet suka?",opts:["Pisang","Apel","Anggur"],j:0},{q:"Buah dalamnya merah biji banyak?",opts:["Semangka","Jeruk","Mangga"],j:0},{q:"Buah bentuk bintang?",opts:["Belimbing","Apel","Pir"],j:0},{q:"Buah kulit berduri bau kuat?",opts:["Durian","Rambutan","Salak"],j:0},{q:"Buah oranye vitamin C?",opts:["Jeruk","Pisang","Apel"],j:0},{q:"Buah kecil ungu manis?",opts:["Anggur","Mangga","Pepaya"],j:0}],
+barang:[{q:"Buat gosok gigi?",opts:["Sikat Gigi","Sapu","Sendok"],j:0},{q:"Buat liat jam?",opts:["Jam Tangan","Kipas","Payung"],j:0},{q:"Buat nulis di buku?",opts:["Pensil","Gunting","Penggaris"],j:0},{q:"Buat hujan biar gak basah?",opts:["Payung","Topi","Kacamata"],j:0},{q:"Buat potong kertas?",opts:["Gunting","Sendok","Gelas"],j:0},{q:"Buat tidur nyenyak?",opts:["Bantal","Meja","Kursi"],j:0}]
+};
+const susunBank=[{kata:"GAJAH",clue:"Hewan belalai panjang"},{kata:"PISANG",clue:"Buah kuning kesukaan monyet"},{kata:"SEMANGKA",clue:"Buah merah besar"},{kata:"JERAPAH",clue:"Hewan leher panjang"},{kata:"PAYUNG",clue:"Buat hujan"},{kata:"KANGURU",clue:"Hewan Australia"}];
+const skins=[
+{id:"ungu",nama:"Ungu Elegan",harga:0,kelas:"",warna:"🟪"},
+{id:"pink",nama:"Pink Manis",harga:500,kelas:"skin-pink",warna:"🩷"},
+{id:"biru",nama:"Biru Laut",harga:2000,kelas:"skin-biru",warna:"💙"},
+{id:"hijau",nama:"Hijau Alam",harga:10000,kelas:"skin-hijau",warna:"💚"},
+{id:"emas",nama:"Emas Sultan",harga:50000,kelas:"skin-emas",warna:"👑"},
+{id:"galaxy",nama:"Galaxy LEGENDARIS",harga:100000,kelas:"skin-galaxy",warna:"🌌"}
+];
+const avatars=[
+{e:"🐀",nama:"Tikus Jelek",harga:0},{e:"🐷",nama:"Babi Lucu",harga:100},{e:"🐱",nama:"Kucing",harga:500},{e:"🐶",nama:"Anjing",harga:1000},{e:"🦊",nama:"Rubah",harga:3000},{e:"🐯",nama:"Harimau",harga:8000},{e:"🦁",nama:"Singa Raja",harga:15000},{e:"🐲",nama:"Naga Api",harga:30000},{e:"🦄",nama:"Unicorn Langka",harga:50000},{e:"👑🐉",nama:"Naga Kaisar LEGENDARIS",harga:80000}
+];
+const spinSkins=[
+{id:"hantu",nama:"Skin Hantu 👻",kelas:"skin-hantu",warna:"👻"},
+{id:"api",nama:"Skin Api Neraka 🔥",kelas:"skin-api",warna:"🔥"},
+{id:"pelangi",nama:"Skin Pelangi 🌈",kelas:"skin-pelangi",warna:"🌈"}
+];
+function save(){localStorage.setItem('mistu_v5',JSON.stringify(data));updateUI();}
+function showScreen(nama){
+['home','menu','game','susun','spin','toko','profil','setting'].forEach(id=>{
+document.getElementById('screen-'+id).classList.toggle('hidden', id!==nama);
+});
+document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('aktif'));
+let navBtn=document.getElementById('nav-'+nama);
+if(navBtn) navBtn.classList.add('aktif');
+if(nama==='toko') renderToko();
+if(nama==='profil') updateUI();
+window.scrollTo(0,0);
+}
+function updateUI(){
+document.getElementById('koin').innerText=data.koin;
+document.getElementById('kertas').innerText=data.kertas;
+document.getElementById('avatarShow').innerText=data.avatar;document.getElementById('namaShow').innerText=data.nama||"-";
+document.getElementById('streakApi').innerText="🔥 "+data.streak;
+document.getElementById('profilAvatar').innerText=data.avatar;document.getElementById('profilNama').innerText=data.nama||"-";
+document.getElementById('profilInfo').innerText="Koin: "+data.koin+" | Kertas: "+data.kertas+" | Skin: "+data.skinAktif;
+let s=skins.find(x=>x.id===data.skinAktif); document.body.className=s?s.kelas:"";
+let today=new Date().toDateString();let kemarin=new Date();kemarin.setDate(kemarin.getDate()-1);
+if(data.lastCheckin && data.lastCheckin!==today && data.lastCheckin!==kemarin.toDateString()){
+if(data.streak>0){data.streak=0; localStorage.setItem('mistu_v5',JSON.stringify(data)); document.getElementById('notifApi').innerHTML='<div class="notif">💀 API MATI! 1 hari nggak main! Streak balik 0!</div>';}
+}
+if(data.lastCheckin===today){document.getElementById('checkinInfo').innerText="✅ Udah check-in hari ini!";}
+else{document.getElementById('checkinInfo').innerText="Belum check-in! Api mau mati!"; document.getElementById('notifApi').innerHTML='<div class="notif">⚠️ API MAU MATI! Cepet check-in!</div>'; kirimNotifApi();}
+if(data.nama){document.getElementById('slideLogin').classList.add('hidden');document.getElementById('slideGame').classList.remove('hidden');document.getElementById('bottomNav').classList.remove('hidden');}
+}
+function mintaNotif(){if(!("Notification" in window)){alert("HP ini nggak dukung notifikasi!");return;} Notification.requestPermission().then(p=>{if(p==="granted"){alert("✅ Notif diizinkan!"); new Notification("🔥 Teka-Teki Mistu",{body:"Notifikasi aktif! Jangan lupa check-in!"});} else alert("Notifikasi ditolak!");});}
+function kirimNotifApi(){if("Notification" in window && Notification.permission==="granted" && data.lastCheckin!==new Date().toDateString()){let key="notif_"+new Date().toDateString(); if(!localStorage.getItem(key)){localStorage.setItem(key,"1"); try{new Notification("🔥 API MAU MATI!",{body:"Kamu belum check-in! Cepet buka game!"});}catch(e){}}}}
+function loginGoogle(){document.getElementById('namaForm').classList.remove('hidden');}
+function simpanNama(){let n=document.getElementById('inputNama').value.trim();if(!n){alert("Isi nama dulu!");return;}data.nama=n;save();showScreen('home');alert("Selamat datang, "+n+"! 🎉");}
+function checkin(){let t=new Date().toDateString();if(data.lastCheckin===t){alert("Udah check-in!");return;}let k=new Date();k.setDate(k.getDate()-1);if(data.lastCheckin===k.toDateString())data.streak++;else data.streak=1;data.lastCheckin=t;data.koin+=1;let bonus="";if(data.streak%7===0){data.koin+=50;bonus=" + BONUS 7 HARI +50 KOIN! 🎉";}save();alert("🎉 Check-in! +1 KOIN! Streak 🔥 "+data.streak+" hari!"+bonus);}
+function buatMTK(){soalMTK.a=Math.floor(Math.random()*9)+1;soalMTK.b=Math.floor(Math.random()*9)+1;document.getElementById('soalMTK').innerText=soalMTK.a+" + "+soalMTK.b+" = ?";}
+function cekMTK(){let j=parseInt(document.getElementById('jawabanMTK').value);if(j===soalMTK.a+soalMTK.b){showScreen('menu');}else{document.getElementById('pesanMTK').innerText="❌ Salah!";buatMTK();}}
+function getSoalAcak(kat){let tersedia=bank[kat].map((s,i)=>i).filter(i=>!data.sudahSoal.includes(kat+"-"+i));if(tersedia.length===0){data.sudahSoal=data.sudahSoal.filter(x=>!x.startsWith(kat+"-"));tersedia=bank[kat].map((s,i)=>i);}let pick=tersedia[Math.floor(Math.random()*tersedia.length)];data.sudahSoal.push(kat+"-"+pick);save();return bank[kat][pick];}
+function mulaiGame(kat){katAktif=kat;showScreen('game');document.getElementById('kategoriLabel').innerText=kat.toUpperCase();tampilSoal();}
+function tampilSoal(){soalSekarang=getSoalAcak(katAktif);document.getElementById('soalTeka').innerText=soalSekarang.q;document.getElementById('pesanGame').innerText="";document.getElementById('pilihan').innerHTML=soalSekarang.opts.map((o,i)=>`<div class="opt" onclick="jawab(${i})">${o}</div>`).join('');}
+function jawab(i){if(i===soalSekarang.j){data.koin+=1;save();document.getElementById('pesanGame').innerText="✅ BENER! +1 KOIN!";setTimeout(tampilSoal,700);}else{document.getElementById('pesanGame').innerText="❌ Salah! Coba lagi!";}}
+function tukarKoinKeKertas(){if(data.koin>=100){data.koin-=100;data.kertas+=1;save();alert("💱 100 Koin -> 1 Kertas! Kamu punya "+data.kertas+" Kertas.");}else alert("Koin kurang! Butuh 100, kamu baru "+data.koin);}
+function renderToko(){
+document.getElementById('tokoSkin').innerHTML=skins.map(s=>{let punya=data.skins.includes(s.id);let aktif=data.skinAktif===s.id;let btn=aktif?`<button class="btn-hijau" style="width:auto">✅ DIPAKE</button>`:punya?`<button class="btn-ungu" style="width:auto" onclick="pakaiSkin('${s.id}')">PAKE</button>`:`<button class="btn-ungu" style="width:auto" onclick="beliSkin('${s.id}',${s.harga})">${s.harga} 💵</button>`;return `<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.07);padding:10px;border-radius:12px;margin-top:6px"><span>${s.warna} ${s.nama}</span>${btn}</div>`}).join('');
+document.getElementById('tokoAvatar').innerHTML=avatars.map((a,i)=>{let punya=data.avatars.includes(a.e);let aktif=data.avatar===a.e;let btn=aktif?`<button class="btn-hijau" style="width:auto">✅ DIPAKE</button>`:punya?`<button class="btn-ungu" style="width:auto" onclick="pakaiAvatar('${a.e}')">PAKE</button>`:`<button class="btn-ungu" style="width:auto" onclick="beliAvatar('${a.e}',${a.harga})">${a.harga} 💵</button>`;return `<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.07);padding:10px;border-radius:12px;margin-top:6px"><span>${a.e} ${i+1}. ${a.nama}</span>${btn}</div>`}).join('');
+}
+function beliSkin(id,h){if(data.kertas>=h){data.kertas-=h;data.skins.push(id);data.skinAktif=id;save();renderToko();alert("🎉 Skin dibeli!");}else alert("Kertas kurang! Butuh "+h+", kamu baru "+data.kertas);}
+function pakaiSkin(id){data.skinAktif=id;save();renderToko();}
+function beliAvatar(e,h){if(data.kertas>=h){data.kertas-=h;data.avatars.push(e);data.avatar=e;save();renderToko();alert("🎉 Avatar baru!");}else alert("Kertas kurang! Butuh "+h+", kamu baru "+data.kertas);}
+function pakaiAvatar(e){data.avatar=e;save();renderToko();}
+function gantiNama(){let n=document.getElementById('namaBaru').value.trim();if(!n){alert("Isi nama baru!");return;}if(data.koin<10){alert("Ganti nama butuh 10 KOIN!");return;}data.koin-=10;data.nama=n;save();alert("✅ Nama diganti jadi "+n+"! -10 KOIN");}
+function gantiBahasa(v){data.bahasa=v;save();alert("Bahasa diganti!");}
+function spin(){if(data.koin<10){alert("Butuh 10 Koin buat Spin!");return;}data.koin-=10;save();document.getElementById('wheel').style.transform="rotate("+(1080+Math.random()*720)+"deg)";document.getElementById('hasilSpin').innerText="🎡 Muter...";setTimeout(()=>{let r=Math.random();if(r<0.30){data.koin+=10;save();document.getElementById('hasilSpin').innerText="🪙 Dapet 10 Koin lagi! Balik modal!";}else if(r<0.50){data.kertas+=5;save();document.getElementById('hasilSpin').innerText="🎉 JACKPOT! +5 UANG KERTAS! 💵";}else if(r<0.60){let s=spinSkins[Math.floor(Math.random()*spinSkins.length)];if(!data.skins.includes(s.id)){data.skins.push(s.id);skins.push({id:s.id,nama:s.nama,harga:999999,kelas:s.kelas,warna:s.warna});data.skinAktif=s.id;save();renderToko();document.getElementById('hasilSpin').innerText="🌟 LANGKA! Dapet "+s.nama+"! Cuma dari Spin!";}else{data.koin+=10;save();document.getElementById('hasilSpin').innerText="Skin udah punya! +10 Koin!";}}else{document.getElementById('hasilSpin').innerText="💣 DUAAAR! BOM! 10 Koin hilang!";}save();},1600);}
+function mulaiSusun(){showScreen('susun');acakSusun();}
+function acakSusun(){susunSekarang=susunBank[Math.floor(Math.random()*s
